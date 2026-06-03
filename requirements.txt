@@ -1,0 +1,2 @@
+requests==3.12
+numpy==1.26
