@@ -1,3 +1,3 @@
-from store.vector import VectorStore
+from store.vector_store import VectorStore
 
 __all__ = ["VectorStore"]
