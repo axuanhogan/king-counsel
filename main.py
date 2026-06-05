@@ -9,34 +9,34 @@ SYSTEM_PROMPT = (
     "If the information is insufficient, please clearly state the missing data and do not fabricate card stats."
 )
 
+def ingest(client: OllamaClient, store: VectorStore, cards: Iterable[dict]) -> None:
+    for card in cards:
+        text = ClashRoyaleClient.card_to_text(card)
+        vec = client.embed(text)
+        store.upsert(
+            doc_key = card.get("name") or str(card.get("id")),
+            content = text,
+            metadata = {"id": card.get("id"), "elixirCost": card.get("elixirCost")},
+            embedding = vec,
+        )
+
+def answer(cfg: BaseConfig, client: OllamaClient, store: VectorStore, question: str) -> str:
+    q_vec = client.embed(question)
+    top_k = cfg.top_k
+    hits = store.search(q_vec, top_k)
+
+    context_block = "\n".join(
+        f"- (Similarity {score:.3f}) {content}" for _, content, _, score in hits
+    )
+    prompt = (
+        f"Card Information（Search top-{cfg.top_k}）：\n{context_block}\n\n"
+        f"User Question：{question}\n\n"
+        f"Please answer based on the information."
+    )
+
+    return client.generate(prompt, system = SYSTEM_PROMPT)
+
 def main() -> None:
-    def ingest(client: OllamaClient, store: VectorStore, cards: Iterable[dict]) -> None:
-        for card in cards:
-            text = ClashRoyaleClient.card_to_text(card)
-            vec = client.embed(text)
-            store.upsert(
-                doc_key = card.get("name") or str(card.get("id")),
-                content = text,
-                metadata = {"id": card.get("id"), "elixirCost": card.get("elixirCost")},
-                embedding = vec,
-            )
-
-    def answer(cfg: BaseConfig, client: OllamaClient, store: VectorStore, question: str) -> str:
-        q_vec = client.embed(question)
-        top_k = cfg.top_k
-        hits = store.search(q_vec, top_k)
-
-        context_block = "\n".join(
-            f"- (Similarity {score:.3f}) {content}" for _, content, _, score in hits
-        )
-        prompt = (
-            f"Card Information（Search top-{cfg.top_k}）：\n{context_block}\n\n"
-            f"User Question：{question}\n\n"
-            f"Please answer based on the information."
-        )
-
-        return client.generate(prompt, system = SYSTEM_PROMPT)
-
     client = OllamaClient(CONFIG.ollama_host, CONFIG.embed_model, CONFIG.chat_model)
     store = VectorStore(CONFIG.db_path)
 

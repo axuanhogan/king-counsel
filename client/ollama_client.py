@@ -2,14 +2,15 @@ import numpy as np
 import requests
 
 class OllamaClient:
-    def __init__(self, host: str, embed_model: str, chat_model: str):
+    def __init__(self, host: str, port: int, embed_model: str, chat_model: str):
         self.host = host.rstrip("/")
+        self.port = port
         self.embed_model = embed_model
         self.chat_model = chat_model
 
     def embed(self, text: str) -> np.ndarray:
         r = requests.post(
-            f"{self.host}/api/embeddings",
+            f"{self.host}:{self.port}/api/embeddings",
             json = {"model": self.embed_model, "prompt": text},
             timeout = 60,
         )
@@ -27,7 +28,7 @@ class OllamaClient:
         if system:
             payload["system"] = system
 
-        r = requests.post(f"{self.host}/api/generate", json = payload, timeout = 300)
+        r = requests.post(f"{self.host}:{self.port}/api/generate", json = payload, timeout = 300)
         r.raise_for_status()
 
         return r.json()["response"]

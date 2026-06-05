@@ -8,11 +8,11 @@ RUN apt-get update \
 WORKDIR /app
 
 # Install dependencies first to leverage layer caching
-COPY ../requirements.txt .
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Application source
-COPY .. .
+COPY . .
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh

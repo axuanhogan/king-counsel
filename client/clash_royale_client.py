@@ -2,6 +2,7 @@ import requests
 from config import BaseConfig
 
 class ClashRoyaleClient:
+    @staticmethod
     def fetch_cards(cfg: BaseConfig) -> list[dict]:
         if not cfg.cr_api_token:
             raise RuntimeError(
@@ -17,7 +18,7 @@ class ClashRoyaleClient:
 
         return r.json().get("items", [])
 
-
+    @staticmethod
     def card_to_text(card: dict) -> str:
         parts = [
             f"Card Name：{card.get('name')}",

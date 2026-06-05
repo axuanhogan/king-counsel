@@ -50,7 +50,7 @@ Requirements: Python 3.12, pip, a running [Ollama](https://ollama.com), and a Cl
 
 ```shell
 pip install -r requirements.txt
-ollama pull gemma3:1b
+ollama pull gemma4:e2b
 ollama pull nomic-embed-text
 cp .env.example .env   # then set CR_API_TOKEN, and OLLAMA_HOST if not localhost
 python main.py
