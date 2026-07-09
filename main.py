@@ -37,7 +37,7 @@ def answer(cfg: BaseConfig, client: OllamaClient, store: VectorStore, question: 
     return client.generate(prompt, system = SYSTEM_PROMPT)
 
 def main() -> None:
-    client = OllamaClient(CONFIG.ollama_host, CONFIG.embed_model, CONFIG.chat_model)
+    client = OllamaClient(CONFIG.ollama_host, CONFIG.ollama_port, CONFIG.embed_model, CONFIG.chat_model)
     store = VectorStore(CONFIG.db_path)
 
     if store.count() == 0:

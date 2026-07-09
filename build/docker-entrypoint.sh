@@ -1,7 +1,11 @@
 #!/usr/bin/env sh
 set -e
 
-OLLAMA_HOST="${OLLAMA_HOST:-http://ollama}:${OLLAMA_PORT:-11434}"
+OLLAMA_HOST="${OLLAMA_HOST:-http://ollama}"
+case "$OLLAMA_HOST" in
+    *:[0-9]*) ;;
+    *) OLLAMA_HOST="${OLLAMA_HOST}:${OLLAMA_PORT:-11434}" ;;
+esac
 
 echo "Waiting for Ollama at ${OLLAMA_HOST} ..."
 until curl -sf "${OLLAMA_HOST}/api/tags" >/dev/null 2>&1; do
